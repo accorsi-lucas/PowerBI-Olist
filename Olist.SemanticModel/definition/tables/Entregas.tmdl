@@ -1,0 +1,95 @@
+table Entregas
+	lineageTag: f0cbb8f6-d713-53d2-8217-820de218e7df
+
+	/// Pedidos entregues com datas de compra, entrega e promessa válidas. Um registro por pedido.
+	measure 'Base de entregas' = COUNTROWS(Entregas)
+		formatString: "#,##0"
+		lineageTag: 25c47399-e252-5dcd-b88e-8488e772189c
+
+	/// Mantém o número completo no cartão.
+	measure 'Base de entregas no cartão' = IF(NOT ISBLANK([Base de entregas]), FORMAT([Base de entregas], "#,##0", "pt-BR"))
+		lineageTag: 988de193-e8bf-5f67-94ce-a49af237296d
+
+	/// Entrega em dia civil posterior ao dia prometido.
+	measure 'Atrasos' = CALCULATE([Base de entregas], KEEPFILTERS(Entregas[Resultado] = "Atrasou"))
+		formatString: "#,##0"
+		lineageTag: a34455aa-f0d1-5b9f-9138-77f17fff479e
+
+	/// Pedidos atrasados sobre entregas com datas válidas no filtro atual.
+	measure 'Taxa de atraso' = DIVIDE(COALESCE([Atrasos], 0), [Base de entregas])
+		formatString: "0.00%"
+		lineageTag: b9fb9085-54ab-5c6a-b034-ff7557e6d0c6
+
+	/// Mediana de dias corridos entre a data da compra e a data da entrega.
+	measure 'Prazo mediano' = MEDIAN(Entregas[Dias])
+		formatString: "#,##0"" dias"""
+		lineageTag: e58bb1c8-3e88-5968-aa96-776ba09c1f51
+
+	/// Pedidos com nota válida de 1 a 5, preservando uma avaliação por pedido.
+	measure 'Avaliações válidas' = COUNT(Entregas[Nota])
+		formatString: "#,##0"
+		lineageTag: 1e6702f2-4890-5b40-ae61-e62eeb57afb5
+
+	/// Pedidos avaliados com nota 1 ou 2.
+	measure 'Notas 1–2' = CALCULATE([Base de entregas], KEEPFILTERS(Entregas[Nota] IN {1, 2}))
+		formatString: "#,##0"
+		lineageTag: 2e9cd101-a321-5716-a6f0-f5583ba5279a
+
+	/// Notas 1 e 2 sobre pedidos avaliados em cada situação de entrega.
+	measure 'Taxa de notas 1–2' = DIVIDE(COALESCE([Notas 1–2], 0), [Avaliações válidas])
+		formatString: "0.00%"
+		lineageTag: b7e4ea37-479c-5156-8e4a-8c5a4eb59dbf
+
+	/// Volume de atrasos nas sete posições com o maior volume na seleção.
+	measure 'Atrasos Top 7' = VAR Quantidade = [Atrasos] VAR Ordem = RANKX(ALLSELECTED(Estados[UF]), [Atrasos], , DESC, DENSE) RETURN IF(Quantidade > 0 && Ordem <= 7, Quantidade)
+		formatString: "#,##0"
+		lineageTag: b13a29d7-911a-5152-b2b5-597cdfe67282
+
+	/// Taxa de atraso somente para a população mostrada no ranking de UFs.
+	measure 'Taxa de atraso nas UFs exibidas' = IF(NOT ISBLANK([Atrasos Top 7]), [Taxa de atraso])
+		formatString: "0.00%"
+		lineageTag: ee115848-a883-5700-ba01-de0e952ec4e0
+
+	/// Denominador da taxa de atraso nas UFs mostradas no ranking.
+	measure 'Base das UFs exibidas' = IF(NOT ISBLANK([Atrasos Top 7]), [Base de entregas])
+		formatString: "#,##0"
+		lineageTag: 0233a391-f15b-5974-9daa-bd6738739532
+
+	column Mes
+		dataType: string
+		isHidden
+		lineageTag: 7725d445-e3cf-509c-9fd9-a41542757719
+		summarizeBy: none
+		sourceColumn: Mes
+
+	column UF
+		dataType: string
+		isHidden
+		lineageTag: b8d2e88c-0d35-5a09-bc21-2c9e2b071e91
+		summarizeBy: none
+		sourceColumn: UF
+
+	column Resultado
+		dataType: string
+		lineageTag: ac2be57d-2edc-5fa8-9907-e84d8e00f19f
+		summarizeBy: none
+		sourceColumn: Resultado
+
+	column Dias
+		dataType: int64
+		isHidden
+		lineageTag: 91c9b5b9-272f-5f50-a1bc-f7454849a185
+		summarizeBy: none
+		sourceColumn: Dias
+
+	column Nota
+		dataType: int64
+		isHidden
+		lineageTag: 00e9c460-fbeb-5001-9737-ae6ed81e6c4b
+		summarizeBy: none
+		sourceColumn: Nota
+
+	partition Entregas = m
+		mode: import
+		source =
+				LerCsv("entregas", {{"Mes", type text}, {"UF", type text}, {"Resultado", type text}, {"Dias", Int64.Type}, {"Nota", Int64.Type}})

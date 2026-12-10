@@ -1,0 +1,19 @@
+relationship 0f46702e-0146-5418-a976-73b6a2559468
+	fromColumn: Itens.Mes
+	toColumn: Calendario.Mes
+
+relationship 8aca3f05-0f1b-5606-b03b-fe39a387a872
+	fromColumn: Entregas.Mes
+	toColumn: Calendario.Mes
+
+relationship bbd79c35-ec7f-526c-85bc-1c5998df8336
+	fromColumn: Itens.UF
+	toColumn: Estados.UF
+
+relationship eb7cf522-10ce-5ce7-845b-2a282f135c97
+	fromColumn: Entregas.UF
+	toColumn: Estados.UF
+
+relationship a29e0450-b19c-53a7-87d9-ac267b506781
+	fromColumn: Itens.Categoria
+	toColumn: Categorias.Categoria

@@ -1,0 +1,13 @@
+expression PastaDados = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression LerCsv =
+		(arquivo as text, tipos as list) as table =>
+		let
+		    Pasta = Text.TrimEnd(PastaDados, {"\", "/"}),
+		    Caminho = if Pasta = "" then error "Preencha o parâmetro PastaDados com o caminho absoluto de data\processed." else Pasta & "\" & arquivo & ".csv",
+		    Leitura = Csv.Document(File.Contents(Caminho), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+		    Cabecalhos = Table.PromoteHeaders(Leitura, [PromoteAllScalars=true]),
+		    Colunas = Table.SelectColumns(Cabecalhos, List.Transform(tipos, each _{0})),
+		    Tipadas = Table.TransformColumnTypes(Colunas, tipos, "en-US")
+		in
+		    Tipadas

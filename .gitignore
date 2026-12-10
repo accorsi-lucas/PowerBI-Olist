@@ -1,0 +1,6 @@
+/data/
+*.pbix
+*.abf
+*.zip
+**/.pbi/
+**/__pycache__/

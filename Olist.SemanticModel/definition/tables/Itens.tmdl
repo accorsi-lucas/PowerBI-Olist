@@ -1,0 +1,93 @@
+table Itens
+	lineageTag: 31c8cc76-db7e-56d0-bbbb-26ff276ecef5
+
+	/// Valor das mercadorias em pedidos entregues. Soma o preço de cada item, sem frete.
+	measure 'GMV' = SUM(Itens[Valor])
+		formatString: """R$ ""#,##0.00"
+		lineageTag: 2988ab08-508c-5c74-9595-181940d088f9
+
+	/// Valor de mercadorias exibido em milhões de reais.
+	measure 'GMV em milhões' = DIVIDE([GMV], 1000000)
+		formatString: """R$ ""0.00"" mi"""
+		lineageTag: ecc61ffd-0dcb-5ea3-ba29-6e6de661cf09
+
+	/// Valor de mercadorias exibido em milhares de reais.
+	measure 'GMV em milhares' = DIVIDE([GMV], 1000)
+		formatString: "#,##0"
+		lineageTag: ae5494a9-8f6e-51eb-882f-4ff139c0cf45
+
+	/// Pedidos entregues distintos com pelo menos um item no filtro atual.
+	measure 'Pedidos entregues' = DISTINCTCOUNT(Itens[Pedido])
+		formatString: "#,##0"
+		lineageTag: 58a0c5e8-9dea-54fc-9b90-55858b48d9c4
+
+	/// Mantém o número completo no cartão.
+	measure 'Pedidos entregues no cartão' = IF(NOT ISBLANK([Pedidos entregues]), FORMAT([Pedidos entregues], "#,##0", "pt-BR"))
+		lineageTag: 13a1a3bb-29e0-578d-b95c-9ad08ffae2e6
+
+	/// GMV dividido por pedidos entregues distintos. Sob categoria, considera só os itens da categoria.
+	measure 'Ticket sem frete' = DIVIDE([GMV], [Pedidos entregues])
+		formatString: """R$ ""#,##0.00"
+		lineageTag: 5ae5fdbb-4e02-5206-952d-c1c29e1ccf37
+
+	/// Frete dos itens entregues nas linhas da origem. Valor registrado para frete.
+	measure 'Frete cobrado' = SUM(Itens[Frete])
+		formatString: """R$ ""#,##0.00"
+		lineageTag: 9ee701b5-1fb5-53dd-bb97-4dbc9349ed11
+
+	/// Número de linhas de itens nos pedidos entregues.
+	measure 'Itens entregues' = COUNTROWS(Itens)
+		formatString: "#,##0"
+		lineageTag: 844609cd-63b2-5fb5-85f0-1c685707f1ad
+
+	/// GMV em R$ mil, nas oito posições mais altas entre as categorias selecionadas.
+	measure 'GMV Top 8' = VAR ValorAtual = [GMV em milhares] VAR Ordem = RANKX(ALLSELECTED(Categorias[Categoria]), [GMV em milhares], , DESC, DENSE) RETURN IF(NOT ISBLANK(ValorAtual) && Ordem <= 8, ValorAtual)
+		formatString: "#,##0"
+		lineageTag: 21d634aa-fcc7-53f0-b01b-0b39653729d2
+
+	column Pedido
+		dataType: int64
+		isHidden
+		lineageTag: 398729f2-6c1d-5338-82e9-c85a62245e2e
+		summarizeBy: none
+		sourceColumn: Pedido
+
+	column Mes
+		dataType: string
+		isHidden
+		lineageTag: 9af17225-30b2-5428-b5be-a9eacd89d2a1
+		summarizeBy: none
+		sourceColumn: Mes
+
+	column UF
+		dataType: string
+		isHidden
+		lineageTag: 490f3008-69f2-532f-8649-51fc40ed3edd
+		summarizeBy: none
+		sourceColumn: UF
+
+	column Categoria
+		dataType: string
+		isHidden
+		lineageTag: 4c4b9cb8-b2c2-5cc0-b41f-1c7c498cbe58
+		summarizeBy: none
+		sourceColumn: Categoria
+
+	column Valor
+		dataType: decimal
+		isHidden
+		lineageTag: eb4c687e-7ff1-5e19-ae6c-3665f5d06707
+		summarizeBy: none
+		sourceColumn: Valor
+
+	column Frete
+		dataType: decimal
+		isHidden
+		lineageTag: 11dd0610-535c-585b-bceb-c743103e0659
+		summarizeBy: none
+		sourceColumn: Frete
+
+	partition Itens = m
+		mode: import
+		source =
+				LerCsv("itens", {{"Pedido", Int64.Type}, {"Mes", type text}, {"UF", type text}, {"Categoria", type text}, {"Valor", Currency.Type}, {"Frete", Currency.Type}})

@@ -1,0 +1,13 @@
+table Categorias
+	lineageTag: ecf5ae6b-cbb6-572c-b88b-e39e978ca24f
+
+	column Categoria
+		dataType: string
+		lineageTag: 9f60defc-5656-5a6d-bce5-32c86ba02c58
+		summarizeBy: none
+		sourceColumn: Categoria
+
+	partition Categorias = m
+		mode: import
+		source =
+				LerCsv("categorias", {{"Categoria", type text}})

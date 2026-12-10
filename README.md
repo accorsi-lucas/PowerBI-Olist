@@ -1,40 +1,60 @@
-# 📊 **Dashboard Power BI - Olist**
-Este repositório contém um **dashboard interativo no Power BI** baseado no **dataset da Olist**, uma plataforma de e-commerce brasileira.  
+# Olist | Comércio e entregas
 
-📌 **Objetivo:** Criar uma análise de vendas, avaliando o desempenho dos pedidos, faturamento, fretes e avaliações de clientes, com muita coisa ainda por vir.
+Estudo de e-commerce brasileiro em **Power BI**, com dados reais anonimizados da Olist. O recorte cobre **janeiro de 2017 a agosto de 2018**, por mês da compra.
 
-📌 **Origem dos dados:** O projeto foi baseado no dataset disponível no **Kaggle**, disponível [neste notebook SQL](https://www.kaggle.com/code/terencicp/sql-challenge-e-commerce-data-analysis), que explora o dataset da Olist utilizando **consultas SQL**.
+| Valor das mercadorias | Pedidos entregues com itens | Ticket médio sem frete | Entregas em atraso |
+| ---: | ---: | ---: | ---: |
+| **R$ 13,18 milhões** | **96.211** | **R$ 137,00** | **6,79%** |
 
----
+[Projeto editável](Olist.pbip) · [Como executar](#como-executar) · [DAX e modelo](Olist.SemanticModel/definition) · [Fonte e licença](LICENSE-DADOS.md)
 
-## 🚀 **Tecnologias Utilizadas**
-- **Power BI** → Construção do dashboard e visualizações interativas.  
-- **SQL / SQLite** → Extração dos dados da Olist.  
-- **DAX (Data Analysis Expressions)** → Criação de cálculos personalizados.  
+## Visão comercial
 
----
+A série mensal mostra a evolução do valor das mercadorias. O ranking detalha as categorias de maior valor no recorte selecionado. Use os filtros de ano da compra e UF de destino para comparar os resultados.
 
-## 📂 **Dataset**
-O conjunto de dados foi retirado do [Kaggle](https://www.kaggle.com/datasets/terencicp/e-commerce-dataset-by-olist-as-an-sqlite-database). Ele contém informações sobre pedidos, clientes, vendedores e produtos.
+![Visão comercial do Olist no Power BI Desktop, com indicadores de mercadorias, pedidos e ticket; gráfico mensal e ranking de categorias.](previews/visao-comercial.jpg)
 
-As principais tabelas utilizadas foram:
-- **orders** (Pedidos)
-- **order_items** (Itens dos pedidos)
-- **customers** (Clientes)
-- **order_reviews** (Avaliações)
-- **order_payments** (Pagamentos)
-- **sellers** (Vendedores)
-- **geolocation** (Localização dos clientes)
+## Entregas e experiência
 
----
+**6.531 de 96.203** pedidos entregues com datas válidas chegaram depois do dia prometido. A mediana entre compra e entrega foi de **10 dias corridos**. São Paulo teve o maior volume de atrasos, com **1.817 pedidos**, ou **4,50%** das entregas elegíveis no estado. No Rio de Janeiro, foram **1.495 pedidos**, ou **12,14%**. O volume indica o impacto e a taxa permite comparar UFs com bases diferentes.
 
-## 📈 **Principais Análises e Gráficos**
-- **Total de Vendas** (com e sem frete)  
-- **Ticket Médio por Pedido**  
-- **Vendas por Mês (Últimos 12 meses)**  
-- **Distribuição das Formas de Pagamento**  
-- **Média de Avaliações dos Clientes**  
-- **Custo Médio do Frete**  
+Entre os pedidos avaliados, **62,42%** dos atrasados receberam nota 1 ou 2 (**3.981 de 6.378**). Entre os entregues no prazo, foram **9,25%** (**8.247 de 89.182**). Essa diferença descreve a associação observada nos grupos avaliados.
 
----  
-⌨️ por [Lucas Prieto Accorsi](https://github.com/accorsi-lucas/)
+![Entregas e experiência no Power BI Desktop, com prazo mediano, taxa de atraso, ranking por UF e notas por situação da entrega.](previews/entregas-experiencia.jpg)
+
+Capturas e indicadores derivados do [dataset público da Olist no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), sob [CC BY-NC-SA 4.0](LICENSE-DADOS.md).
+
+## Métricas e modelo
+
+| Indicador | Grão e cálculo |
+| --- | --- |
+| Valor das mercadorias | Soma de `price` nas linhas de itens dos pedidos entregues. O frete é excluído. |
+| Pedidos entregues | Contagem distinta de pedidos entregues com ao menos um item no filtro. Um pedido com várias categorias entra uma vez no total e em cada categoria em que tem item. |
+| Ticket médio sem frete | Valor das mercadorias dividido pelos pedidos entregues distintos na seleção. |
+| Entregas em atraso | Entregas após o dia civil prometido, divididas pelos pedidos entregues com datas de compra, entrega e promessa válidas. Entregas no dia prometido contam como no prazo. |
+| Prazo mediano | Mediana dos dias corridos entre a compra e a entrega, na mesma base logística. |
+| Notas 1 e 2 | Pedidos com nota 1 ou 2 sobre os pedidos com nota válida de 1 a 5 em cada grupo. Em avaliações múltiplas, prevalece a resposta mais recente, com desempates por criação, identificador e nota. |
+
+O [modelo semântico](Olist.SemanticModel/definition) mantém um fato por item de pedido entregue e um fato por pedido entregue com datas válidas. As dimensões compartilhadas são mês de compra e UF do cliente. Categoria se relaciona ao fato de itens. O recorte exclui os meses esparsos nas bordas da série. Oito pedidos entregues ficam fora da base logística por datas inválidas ou ausentes.
+
+## Como executar
+
+Requer **Power BI Desktop** no Windows e **Python 3**. Rode os comandos na raiz do projeto. O script de preparação usa somente a biblioteca padrão.
+
+```powershell
+New-Item -ItemType Directory -Force data/raw | Out-Null
+curl.exe --fail --location "https://www.kaggle.com/api/v1/datasets/download/olistbr/brazilian-ecommerce?datasetVersionNumber=2" --output data/raw/olist-v2.zip
+python scripts/preparar.py
+python -m unittest discover -s tests -v
+Resolve-Path data/processed
+```
+
+1. Abra `Olist.pbip` no Power BI Desktop.
+2. Em **Página Inicial → Transformar dados → Editar parâmetros**, preencha `PastaDados` com o caminho absoluto exibido por `Resolve-Path`. O parâmetro começa em branco na cópia pública.
+3. Aplique a alteração e use **Página Inicial → Atualizar** para carregar as tabelas.
+
+O teste requer o ZIP oficial e confere os resultados com os totais de referência, incluindo **109.880 itens**, **R$ 13.181.027,13** em mercadorias, a base de atraso e as contagens de notas por grupo. Na validação interativa, o filtro de 2017 retornou **43.426 entregas válidas** e **5,65% de atraso**, em linha com a conferência dos CSVs.
+
+O código de preparação está em [scripts/preparar.py](scripts/preparar.py). As pastas [Olist.Report](Olist.Report/definition) e [Olist.SemanticModel](Olist.SemanticModel/definition) contêm os visuais nativos, as consultas Power Query e as medidas DAX. O ZIP original, os CSVs preparados, o cache do Desktop e o PBIX com dados incorporados ficam fora do Git.
+
+As decisões de modelagem e visualização se basearam nas referências de [esquema em estrela](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema) e [design de painéis](https://learn.microsoft.com/en-us/power-bi/create-reports/service-dashboards-design-tips) da Microsoft e nos relatórios de [pedidos e entregas](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/order-reports) do Shopify.

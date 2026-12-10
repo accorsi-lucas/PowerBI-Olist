@@ -1,0 +1,13 @@
+table Estados
+	lineageTag: 44dcb54b-e427-5a7a-9b4b-765db740fb23
+
+	column UF
+		dataType: string
+		lineageTag: 6d2beee5-cc07-5096-ae88-baf0df25b56a
+		summarizeBy: none
+		sourceColumn: UF
+
+	partition Estados = m
+		mode: import
+		source =
+				LerCsv("estados", {{"UF", type text}})

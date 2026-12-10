@@ -1,0 +1,15 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation PBI_QueryOrder = ["PastaDados","LerCsv","Calendario","Estados","Categorias","Itens","Entregas"]
+
+ref table Calendario
+ref table Estados
+ref table Categorias
+ref table Itens
+ref table Entregas

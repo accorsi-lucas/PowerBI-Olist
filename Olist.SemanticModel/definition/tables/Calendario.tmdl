@@ -1,0 +1,27 @@
+table Calendario
+	lineageTag: 319dbd47-e5fe-53de-ba2d-6a7ca8e27843
+
+	column Mes
+		dataType: string
+		isHidden
+		lineageTag: ff3ab82d-a9ba-5a3b-8929-17f639894298
+		summarizeBy: none
+		sourceColumn: Mes
+
+	column MesAno
+		dataType: string
+		sortByColumn: Mes
+		lineageTag: ad7508f6-3500-52b8-8520-efd9b1a6419f
+		summarizeBy: none
+		sourceColumn: MesAno
+
+	column Ano
+		dataType: int64
+		lineageTag: f86dd681-9cd2-5e3c-b300-00b6ec0f9a9a
+		summarizeBy: none
+		sourceColumn: Ano
+
+	partition Calendario = m
+		mode: import
+		source =
+				LerCsv("meses", {{"Mes", type text}, {"MesAno", type text}, {"Ano", Int64.Type}})
