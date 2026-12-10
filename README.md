@@ -12,7 +12,7 @@ Estudo de e-commerce brasileiro em **Power BI**, com dados reais anonimizados da
 
 A série mensal mostra a evolução do valor das mercadorias. O ranking detalha as categorias de maior valor no recorte selecionado. Use os filtros de ano da compra e UF de destino para comparar os resultados.
 
-![Visão comercial do Olist no Power BI Desktop, com indicadores de mercadorias, pedidos e ticket; gráfico mensal e ranking de categorias.](previews/visao-comercial.jpg)
+![Visão comercial do Olist no Power BI Desktop, com indicadores de mercadorias, pedidos e ticket; gráfico mensal e ranking de categorias.](previews/visao-comercial.png)
 
 ## Entregas e experiência
 
@@ -20,7 +20,7 @@ A série mensal mostra a evolução do valor das mercadorias. O ranking detalha 
 
 Entre os pedidos avaliados, **62,42%** dos atrasados receberam nota 1 ou 2 (**3.981 de 6.378**). Entre os entregues no prazo, foram **9,25%** (**8.247 de 89.182**). Essa diferença descreve a associação observada nos grupos avaliados.
 
-![Entregas e experiência no Power BI Desktop, com prazo mediano, taxa de atraso, ranking por UF e notas por situação da entrega.](previews/entregas-experiencia.jpg)
+![Entregas e experiência no Power BI Desktop, com prazo mediano, taxa de atraso, ranking por UF e notas por situação da entrega.](previews/entregas-experiencia.png)
 
 Capturas e indicadores derivados do [dataset público da Olist no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), sob [CC BY-NC-SA 4.0](LICENSE-DADOS.md).
 
