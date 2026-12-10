@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore vendas, entregas e avaliações no e-commerce brasileiro com dados públicos da Olist.">
+  <meta property="og:title" content="Olist | Comércio e entregas">
+  <meta property="og:description" content="Vendas, atrasos e avaliações de pedidos entregues entre 2017 e 2018.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://raw.githubusercontent.com/accorsi-lucas/PowerBI-Olist/main/previews/entregas-experiencia.png">
+  <meta name="theme-color" content="#f2eee4">
+  <title>Olist | Comércio e entregas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./estilo.css">
+  <script type="module" src="./painel.js"></script>
+</head>
+<body data-visao="comercial">
+  <a class="pular" href="#relatorio">Ir para o painel</a>
+  <header class="topo">
+    <div class="margens barra">
+      <span class="marca">Olist <span>E-commerce brasileiro</span></span>
+      <nav class="visoes" aria-label="Páginas do relatório">
+        <a href="./" data-pagina="comercial" aria-current="page">Visão comercial</a>
+        <a href="?visao=entregas" data-pagina="entregas">Entregas e experiência</a>
+      </nav>
+      <a class="github" href="https://github.com/accorsi-lucas/PowerBI-Olist">Código no GitHub</a>
+    </div>
+  </header>
+
+  <main class="margens" id="relatorio">
+    <header class="cabecalho">
+      <div>
+        <h1 id="titulo">Visão comercial</h1>
+        <p id="periodo">Mercadorias em pedidos entregues, de janeiro de 2017 a agosto de 2018.</p>
+      </div>
+      <form class="filtros" aria-label="Filtros do relatório">
+        <label>Ano da compra <select id="ano" disabled><option value="todos">Todos os anos</option></select></label>
+        <label>UF de destino <select id="uf" disabled><option value="todos">Todas as UFs</option></select></label>
+        <button type="button" id="limpar" hidden>Limpar filtros</button>
+      </form>
+    </header>
+    <p id="estado" role="status">Carregando os indicadores.</p>
+    <button type="button" id="tentar" hidden>Tentar novamente</button>
+    <noscript>Ative o JavaScript para usar os filtros e visualizar os gráficos.</noscript>
+
+    <section class="painel" id="comercial" aria-label="Indicadores comerciais" hidden>
+      <dl class="indicadores">
+        <div><dt>Valor das mercadorias</dt><dd id="total-mercadorias"></dd></div>
+        <div><dt>Pedidos entregues</dt><dd id="total-pedidos"></dd></div>
+        <div><dt>Ticket médio sem frete</dt><dd id="ticket"></dd></div>
+      </dl>
+      <div class="grade">
+        <section class="bloco">
+          <h2 id="vendas-titulo">Mercadorias por mês de compra</h2>
+          <p class="subtitulo">R$ mil em produtos, sem frete</p>
+          <figure class="linha" id="vendas-mensais">
+            <canvas role="img" aria-labelledby="vendas-titulo"></canvas>
+            <output class="leitura" aria-hidden="true"></output>
+          </figure>
+          <details class="tabela"><summary>Ver valores por mês</summary><div id="tabela-vendas"></div></details>
+        </section>
+        <section class="bloco">
+          <h2>Categorias com maior valor</h2>
+          <p class="subtitulo">Oito primeiras categorias por valor, sem frete</p>
+          <ol class="barras" id="categorias"></ol>
+        </section>
+      </div>
+      <p class="nota">O ticket divide o valor das mercadorias pelos pedidos distintos do recorte. Um pedido pode incluir mais de uma categoria.</p>
+    </section>
+
+    <section class="painel" id="entregas" aria-label="Indicadores de entregas" hidden>
+      <dl class="indicadores">
+        <div><dt>Entregas em atraso</dt><dd id="taxa-atraso"></dd></div>
+        <div><dt>Prazo mediano</dt><dd id="prazo"></dd></div>
+        <div><dt>Entregas com datas válidas</dt><dd id="total-entregas"></dd></div>
+      </dl>
+      <div class="grade">
+        <section class="bloco">
+          <h2 id="atrasos-titulo">Atraso por mês de compra</h2>
+          <p class="subtitulo">Percentual das entregas com datas válidas</p>
+          <figure class="linha" id="atrasos-mensais">
+            <canvas role="img" aria-labelledby="atrasos-titulo"></canvas>
+            <output class="leitura" aria-hidden="true"></output>
+          </figure>
+          <details class="tabela"><summary>Ver valores por mês</summary><div id="tabela-atrasos"></div></details>
+        </section>
+        <section class="bloco">
+          <h2>Onde o atraso se concentra</h2>
+          <p class="subtitulo">Até sete UFs por volume de atrasos, com a taxa de cada uma</p>
+          <ol class="barras" id="estados-atraso"></ol>
+        </section>
+      </div>
+      <div class="grade grade-avaliacoes">
+        <section class="bloco">
+          <h2>Notas 1 e 2 por situação da entrega</h2>
+          <p class="subtitulo">Percentual dos pedidos avaliados em cada grupo</p>
+          <ul class="barras" id="notas"></ul>
+        </section>
+        <p class="nota avaliacoes-nota">Uma entrega está atrasada quando chega depois do dia prometido. A diferença nas notas descreve o que aconteceu entre os pedidos avaliados.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="margens rodape">
+    <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Fonte dos dados: Olist, Kaggle v2</a>
+    <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br">Dados agregados sob CC BY-NC-SA 4.0</a>
+    <a href="https://github.com/accorsi-lucas/PowerBI-Olist#m%C3%A9tricas-e-modelo">Critérios de cálculo</a>
+  </footer>
+</body>
+</html>

@@ -6,13 +6,13 @@ Estudo de e-commerce brasileiro em **Power BI**, com dados reais anonimizados da
 | ---: | ---: | ---: | ---: |
 | **R$ 13,18 milhões** | **96.211** | **R$ 137,00** | **6,79%** |
 
-[Projeto editável](Olist.pbip) · [Como executar](#como-executar) · [DAX e modelo](Olist.SemanticModel/definition) · [Fonte e licença](LICENSE-DADOS.md)
+[Abrir o painel interativo](https://accorsi-lucas.github.io/PowerBI-Olist/) · [Projeto editável](Olist.pbip) · [Como executar](#como-executar) · [DAX e modelo](Olist.SemanticModel/definition) · [Fonte e licença](LICENSE-DADOS.md)
 
 ## Visão comercial
 
 A série mensal mostra a evolução do valor das mercadorias. O ranking detalha as categorias de maior valor no recorte selecionado. Use os filtros de ano da compra e UF de destino para comparar os resultados.
 
-![Visão comercial do Olist no Power BI Desktop, com indicadores de mercadorias, pedidos e ticket; gráfico mensal e ranking de categorias.](previews/visao-comercial.png)
+[![Visão comercial do Olist no Power BI Desktop, com indicadores de mercadorias, pedidos e ticket; gráfico mensal e ranking de categorias.](previews/visao-comercial.png)](https://accorsi-lucas.github.io/PowerBI-Olist/)
 
 ## Entregas e experiência
 
@@ -20,7 +20,7 @@ A série mensal mostra a evolução do valor das mercadorias. O ranking detalha 
 
 Entre os pedidos avaliados, **62,42%** dos atrasados receberam nota 1 ou 2 (**3.981 de 6.378**). Entre os entregues no prazo, foram **9,25%** (**8.247 de 89.182**). Essa diferença descreve a associação observada nos grupos avaliados.
 
-![Entregas e experiência no Power BI Desktop, com prazo mediano, taxa de atraso, ranking por UF e notas por situação da entrega.](previews/entregas-experiencia.png)
+[![Entregas e experiência no Power BI Desktop, com prazo mediano, taxa de atraso, ranking por UF e notas por situação da entrega.](previews/entregas-experiencia.png)](https://accorsi-lucas.github.io/PowerBI-Olist/?visao=entregas)
 
 Capturas e indicadores derivados do [dataset público da Olist no Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), sob [CC BY-NC-SA 4.0](LICENSE-DADOS.md).
 
@@ -56,5 +56,7 @@ Resolve-Path data/processed
 O teste requer o ZIP oficial e confere os resultados com os totais de referência, incluindo **109.880 itens**, **R$ 13.181.027,13** em mercadorias, a base de atraso e as contagens de notas por grupo. Na validação interativa, o filtro de 2017 retornou **43.426 entregas válidas** e **5,65% de atraso**, em linha com a conferência dos CSVs.
 
 O código de preparação está em [scripts/preparar.py](scripts/preparar.py). As pastas [Olist.Report](Olist.Report/definition) e [Olist.SemanticModel](Olist.SemanticModel/definition) contêm os visuais nativos, as consultas Power Query e as medidas DAX. O ZIP original, os CSVs preparados, o cache do Desktop e o PBIX com dados incorporados ficam fora do Git.
+
+A edição interativa para navegador está em [docs/](docs). Ela usa agregados por ano e UF. Depois de preparar os CSVs, rode `python scripts/agregar_web.py` para reconstruir os indicadores do site.
 
 As decisões de modelagem e visualização se basearam nas referências de [esquema em estrela](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema) e [design de painéis](https://learn.microsoft.com/en-us/power-bi/create-reports/service-dashboards-design-tips) da Microsoft e nos relatórios de [pedidos e entregas](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/order-reports) do Shopify.
