@@ -6,7 +6,7 @@ Estudo de e-commerce brasileiro em **Power BI**, com dados reais anonimizados da
 | ---: | ---: | ---: | ---: |
 | **R$ 13,18 milhões** | **96.211** | **R$ 137,00** | **6,79%** |
 
-[Abrir o painel interativo](https://accorsi-lucas.github.io/PowerBI-Olist/) · [Projeto editável](Olist.pbip) · [Como executar](#como-executar) · [DAX e modelo](Olist.SemanticModel/definition) · [Fonte e licença](LICENSE-DADOS.md)
+[Abrir o painel interativo](https://accorsi-lucas.github.io/PowerBI-Olist/) · [Baixar PBIX](https://github.com/accorsi-lucas/PowerBI-Olist/releases/download/v1.0.0/Olist.pbix) · [Projeto editável em texto](Olist.pbip) · [Como executar](#como-executar) · [DAX e modelo](Olist.SemanticModel/definition) · [Fonte e licença](LICENSE-DADOS.md)
 
 ## Visão comercial
 
@@ -39,7 +39,13 @@ O [modelo semântico](Olist.SemanticModel/definition) mantém um fato por item d
 
 ## Como executar
 
-Requer **Power BI Desktop** no Windows e **Python 3**. Rode os comandos na raiz do projeto. O script de preparação usa somente a biblioteca padrão.
+### Abrir no Power BI Desktop
+
+Baixe [Olist.pbix](https://github.com/accorsi-lucas/PowerBI-Olist/releases/download/v1.0.0/Olist.pbix) e abra no Power BI Desktop para Windows. Os dados já estão incorporados, com as duas páginas e os filtros prontos para usar. O parâmetro `PastaDados` só precisa ser ajustado se você quiser atualizar a partir de CSVs em outro local.
+
+### Reconstruir o projeto ou atualizar os dados
+
+Use **Power BI Desktop** no Windows e **Python 3**. Rode os comandos na raiz do projeto. O script de preparação usa somente a biblioteca padrão.
 
 ```powershell
 New-Item -ItemType Directory -Force data/raw | Out-Null
@@ -49,13 +55,13 @@ python -m unittest discover -s tests -v
 Resolve-Path data/processed
 ```
 
-1. Abra `Olist.pbip` no Power BI Desktop.
-2. Em **Página Inicial → Transformar dados → Editar parâmetros**, preencha `PastaDados` com o caminho absoluto exibido por `Resolve-Path`. O parâmetro começa em branco na cópia pública.
+1. Abra `Olist.pbip` para reconstruir o projeto, ou abra o `Olist.pbix` baixado para atualizar a cópia com os dados incorporados.
+2. Em **Página Inicial → Transformar dados → Editar parâmetros**, preencha `PastaDados` com o caminho absoluto exibido por `Resolve-Path`. No `.pbip`, o parâmetro começa em branco.
 3. Aplique a alteração e use **Página Inicial → Atualizar** para carregar as tabelas.
 
 O teste requer o ZIP oficial e confere os resultados com os totais de referência, incluindo **109.880 itens**, **R$ 13.181.027,13** em mercadorias, a base de atraso e as contagens de notas por grupo. Na validação interativa, o filtro de 2017 retornou **43.426 entregas válidas** e **5,65% de atraso**, em linha com a conferência dos CSVs.
 
-O código de preparação está em [scripts/preparar.py](scripts/preparar.py). As pastas [Olist.Report](Olist.Report/definition) e [Olist.SemanticModel](Olist.SemanticModel/definition) contêm os visuais nativos, as consultas Power Query e as medidas DAX. O ZIP original, os CSVs preparados, o cache do Desktop e o PBIX com dados incorporados ficam fora do Git.
+O código de preparação está em [scripts/preparar.py](scripts/preparar.py). As pastas [Olist.Report](Olist.Report/definition) e [Olist.SemanticModel](Olist.SemanticModel/definition) contêm os visuais nativos, as consultas Power Query e as medidas DAX. O PBIX é distribuído como anexo da versão `v1.0.0`. O ZIP original, os CSVs preparados e o cache do Desktop são gerados localmente.
 
 A edição interativa para navegador está em [docs/](docs). Ela usa agregados por ano e UF. Depois de preparar os CSVs, rode `python scripts/agregar_web.py` para reconstruir os indicadores do site.
 
